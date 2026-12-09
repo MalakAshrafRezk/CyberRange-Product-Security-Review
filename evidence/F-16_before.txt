@@ -1,0 +1,24 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.3, pytest-8.3.4, pluggy-1.7.0 -- C:\Users\malak\CyberRange-Product-Security-Review\venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\malak\CyberRange-Product-Security-Review
+configfile: pytest.ini
+collecting ... collected 2 items
+
+tests/test_f16_closed_competition.py::test_open_competition_accepts_flag PASSED [ 50%]
+tests/test_f16_closed_competition.py::test_closed_competition_rejects_flag FAILED [100%]
+
+================================== FAILURES ===================================
+____________________ test_closed_competition_rejects_flag _____________________
+
+client = <FlaskClient <Flask 'app'>>
+
+    def test_closed_competition_rejects_flag(client):
+>       assert submit_with_status(client, "closed") == 0
+E       AssertionError: assert 1 == 0
+E        +  where 1 = submit_with_status(<FlaskClient <Flask 'app'>>, 'closed')
+
+tests\test_f16_closed_competition.py:32: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_f16_closed_competition.py::test_closed_competition_rejects_flag
+========================= 1 failed, 1 passed in 3.20s =========================
