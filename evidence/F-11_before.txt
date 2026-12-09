@@ -1,0 +1,62 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.3, pytest-8.3.4, pluggy-1.7.0 -- C:\Users\malak\CyberRange-Product-Security-Review\venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\malak\CyberRange-Product-Security-Review
+collecting ... collected 3 items
+
+tests/test_F11_xss.py::test_F11_challenge_description_escaped FAILED     [ 33%]
+tests/test_F11_xss.py::test_F11_announcement_escaped FAILED              [ 66%]
+tests/test_F11_xss.py::test_F11_search_reflection_escaped FAILED         [100%]
+
+================================== FAILURES ===================================
+___________________ test_F11_challenge_description_escaped ____________________
+
+env = None
+
+    def test_F11_challenge_description_escaped(env):
+        new_challenge(sara(), XSS)
+        m = maya()
+        for url in ("/competition/1", "/challenge/5"):
+            body = m.get(url).data
+>           assert XSS.encode() not in body
+E           assert b'<script>alert(1)</script>' not in b'\n<!doctype html><html><head><title>CyberRange CTF</title>\n<style>\nbody{background:#101722;color:#e8eef7;font:16px Arial;margin:35px auto;max-width:1000px;padding:0 20px}\na{color:#65d6c5;margin-right:12px} input,textarea,select{display:block;margin:8px 0 16px;padding:10px;width:95%;background:#172333;color:white;border:1px solid #52647b}\nbutton{padding:10px 16px;background:#55cdbb;border:0;border-radius:5px;cursor:pointer}\n.card{background:#1b293a;border:1px solid #30445c;padding:18px;border-radius:10px;margin:12px 0}\nsmall,.muted{color:#a9b7c8}.flash{background:#493c22;padding:10px;margin:10px 0}\ntable{width:100%;border-collapse:collapse}td,th{padding:10px;border-bottom:1px solid #34475e;text-align:left}\n</style></head><body>\n<nav><a href="/dashboard">CyberRange</a><a href="/profile">Profile</a><a href="/logout">Logout</a></nav>\n\n<h1>Winter CTF</h1><p>Practice competition for web, crypto, forensics and reversing.</p><div class=card><h3>Cookie Crumbs</h3><p>Web \xc2\xb7 100 points</p><p>Inspect how identity and session state are handled.</p><a href=/challenge/1>Open challenge</a></div><div class=card><h3>Hidden in Plain Sight</h3><p>Forensics \xc2\xb7 150 points</p><p>Download the evidence bundle and inspect its metadata.</p><a href=/challenge/2>Open challenge</a></div><div class=card><h3>Team Spirit</h3><p>Web \xc2\xb7 200 points</p><p>A challenge about team membership and access boundaries.</p><a href=/challenge/3>Open challenge</a></div><div class=card><h3>The Scorekeeper</h3><p>Business Logic \xc2\xb7 250 points</p><p>One successful solve should count once.</p><a href=/challenge/4>Open challenge</a></div><div class=card><h3>T</h3><p>Web \xc2\xb7 10 points</p><p><script>alert(1)</script></p><a href=/challenge/5>Open challenge</a></div>\n</body></html>'
+E            +  where b'<script>alert(1)</script>' = <built-in method encode of str object at 0x0000016D43DEC580>()
+E            +    where <built-in method encode of str object at 0x0000016D43DEC580> = '<script>alert(1)</script>'.encode
+
+tests\test_F11_xss.py:30: AssertionError
+________________________ test_F11_announcement_escaped ________________________
+
+env = None
+
+    def test_F11_announcement_escaped(env):
+        sara().post("/manage/announcement", data={"title": "t", "body": XSS})
+>       assert XSS.encode() not in maya().get("/dashboard").data
+E       assert b'<script>alert(1)</script>' not in b'\n<!doctype html><html><head><title>CyberRange CTF</title>\n<style>\nbody{background:#101722;color:#e8eef7;font:16px Arial;margin:35px auto;max-width:1000px;padding:0 20px}\na{color:#65d6c5;margin-right:12px} input,textarea,select{display:block;margin:8px 0 16px;padding:10px;width:95%;background:#172333;color:white;border:1px solid #52647b}\nbutton{padding:10px 16px;background:#55cdbb;border:0;border-radius:5px;cursor:pointer}\n.card{background:#1b293a;border:1px solid #30445c;padding:18px;border-radius:10px;margin:12px 0}\nsmall,.muted{color:#a9b7c8}.flash{background:#493c22;padding:10px;margin:10px 0}\ntable{width:100%;border-collapse:collapse}td,th{padding:10px;border-bottom:1px solid #34475e;text-align:left}\n</style></head><body>\n<nav><a href="/dashboard">CyberRange</a><a href="/profile">Profile</a><a href="/logout">Logout</a></nav>\n\n<h1>CyberRange Operations Hub</h1><p>Welcome, 2</p><div class=card><h2>Winter CTF</h2><p>Practice competition for web, crypto, forensics and reversing.</p><a href=/competition/1>Open competition</a> <a href=/leaderboard/1>Leaderboard</a></div><div class=card><h3>t</h3><div><script>alert(1)</script></div><small>By sara</small></div><div class=card><h3>Welcome to Winter CTF</h3><div>Welcome! Read the rules before submitting flags.</div><small>By admin</small></div>\n</body></html>'
+E        +  where b'<script>alert(1)</script>' = <built-in method encode of str object at 0x0000016D43DEC580>()
+E        +    where <built-in method encode of str object at 0x0000016D43DEC580> = '<script>alert(1)</script>'.encode
+E        +  and   b'\n<!doctype html><html><head><title>CyberRange CTF</title>\n<style>\nbody{background:#101722;color:#e8eef7;font:16px Arial;margin:35px auto;max-width:1000px;padding:0 20px}\na{color:#65d6c5;margin-right:12px} input,textarea,select{display:block;margin:8px 0 16px;padding:10px;width:95%;background:#172333;color:white;border:1px solid #52647b}\nbutton{padding:10px 16px;background:#55cdbb;border:0;border-radius:5px;cursor:pointer}\n.card{background:#1b293a;border:1px solid #30445c;padding:18px;border-radius:10px;margin:12px 0}\nsmall,.muted{color:#a9b7c8}.flash{background:#493c22;padding:10px;margin:10px 0}\ntable{width:100%;border-collapse:collapse}td,th{padding:10px;border-bottom:1px solid #34475e;text-align:left}\n</style></head><body>\n<nav><a href="/dashboard">CyberRange</a><a href="/profile">Profile</a><a href="/logout">Logout</a></nav>\n\n<h1>CyberRange Operations Hub</h1><p>Welcome, 2</p><div class=card><h2>Winter CTF</h2><p>Practice competition for web, crypto, forensics and reversing.</p><a href=/competition/1>Open competition</a> <a href=/leaderboard/1>Leaderboard</a></div><div class=card><h3>t</h3><div><script>alert(1)</script></div><small>By sara</small></div><div class=card><h3>Welcome to Winter CTF</h3><div>Welcome! Read the rules before submitting flags.</div><small>By admin</small></div>\n</body></html>' = <WrapperTestResponse 1324 bytes [200 OK]>.data
+E        +    where <WrapperTestResponse 1324 bytes [200 OK]> = get('/dashboard')
+E        +      where get = <FlaskClient <Flask 'app'>>.get
+E        +        where <FlaskClient <Flask 'app'>> = maya()
+
+tests\test_F11_xss.py:35: AssertionError
+_____________________ test_F11_search_reflection_escaped ______________________
+
+env = None
+
+    def test_F11_search_reflection_escaped(env):
+>       assert XSS.encode() not in maya().get("/search", query_string={"q": XSS}).data
+E       assert b'<script>alert(1)</script>' not in b'\n<!doctype html><html><head><title>CyberRange CTF</title>\n<style>\nbody{background:#101722;color:#e8eef7;font:16px Arial;margin:35px auto;max-width:1000px;padding:0 20px}\na{color:#65d6c5;margin-right:12px} input,textarea,select{display:block;margin:8px 0 16px;padding:10px;width:95%;background:#172333;color:white;border:1px solid #52647b}\nbutton{padding:10px 16px;background:#55cdbb;border:0;border-radius:5px;cursor:pointer}\n.card{background:#1b293a;border:1px solid #30445c;padding:18px;border-radius:10px;margin:12px 0}\nsmall,.muted{color:#a9b7c8}.flash{background:#493c22;padding:10px;margin:10px 0}\ntable{width:100%;border-collapse:collapse}td,th{padding:10px;border-bottom:1px solid #34475e;text-align:left}\n</style></head><body>\n<nav><a href="/dashboard">CyberRange</a><a href="/profile">Profile</a><a href="/logout">Logout</a></nav>\n\n<h1>Search</h1><form><input name=q value=\'<script>alert(1)</script>\'><button>Search</button></form><ul></ul>\n</body></html>'
+E        +  where b'<script>alert(1)</script>' = <built-in method encode of str object at 0x0000016D43DEC580>()
+E        +    where <built-in method encode of str object at 0x0000016D43DEC580> = '<script>alert(1)</script>'.encode
+E        +  and   b'\n<!doctype html><html><head><title>CyberRange CTF</title>\n<style>\nbody{background:#101722;color:#e8eef7;font:16px Arial;margin:35px auto;max-width:1000px;padding:0 20px}\na{color:#65d6c5;margin-right:12px} input,textarea,select{display:block;margin:8px 0 16px;padding:10px;width:95%;background:#172333;color:white;border:1px solid #52647b}\nbutton{padding:10px 16px;background:#55cdbb;border:0;border-radius:5px;cursor:pointer}\n.card{background:#1b293a;border:1px solid #30445c;padding:18px;border-radius:10px;margin:12px 0}\nsmall,.muted{color:#a9b7c8}.flash{background:#493c22;padding:10px;margin:10px 0}\ntable{width:100%;border-collapse:collapse}td,th{padding:10px;border-bottom:1px solid #34475e;text-align:left}\n</style></head><body>\n<nav><a href="/dashboard">CyberRange</a><a href="/profile">Profile</a><a href="/logout">Logout</a></nav>\n\n<h1>Search</h1><form><input name=q value=\'<script>alert(1)</script>\'><button>Search</button></form><ul></ul>\n</body></html>' = <WrapperTestResponse 965 bytes [200 OK]>.data
+E        +    where <WrapperTestResponse 965 bytes [200 OK]> = get('/search', query_string={'q': '<script>alert(1)</script>'})
+E        +      where get = <FlaskClient <Flask 'app'>>.get
+E        +        where <FlaskClient <Flask 'app'>> = maya()
+
+tests\test_F11_xss.py:38: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_F11_xss.py::test_F11_challenge_description_escaped - assert...
+FAILED tests/test_F11_xss.py::test_F11_announcement_escaped - assert b'<scrip...
+FAILED tests/test_F11_xss.py::test_F11_search_reflection_escaped - assert b'<...
+============================== 3 failed in 4.56s ==============================
