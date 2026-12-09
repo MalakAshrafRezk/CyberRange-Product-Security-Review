@@ -310,6 +310,10 @@ def api_challenge(cid):
 @app.route("/api/team/<int:tid>/activity")
 @login_required
 def api_team_activity(tid):
+    # F-07: only members of the team (or an admin) may read its activity
+    me=db().execute("SELECT role FROM users WHERE id=?",(session["user_id"],)).fetchone()
+    member=db().execute("SELECT 1 FROM members WHERE team_id=? AND user_id=?",(tid,session["user_id"])).fetchone()
+    if not member and not (me and me["role"]=="admin"): abort(403)
     rows=db().execute("""SELECT submissions.id,users.username,submissions.submitted_flag,
       submissions.is_correct,submissions.submitted_at FROM submissions JOIN users
       ON users.id=submissions.user_id WHERE submissions.team_id=? ORDER BY submissions.id DESC""",(tid,)).fetchall()
