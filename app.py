@@ -121,6 +121,16 @@ def role_required(*roles):
 def initialize():
     setup()
 
+@app.before_request
+def ensure_single_team_per_user():
+    conn = db()
+    try:
+        conn.execute("CREATE UNIQUE INDEX IF NOT EXISTS uq_members_user ON members(user_id)")
+    except sqlite3.IntegrityError:
+        conn.execute("DELETE FROM members WHERE rowid NOT IN (SELECT MIN(rowid) FROM members GROUP BY user_id)")
+        conn.execute("CREATE UNIQUE INDEX IF NOT EXISTS uq_members_user ON members(user_id)")
+    conn.commit()
+
 @app.route("/")
 def index(): return redirect("/dashboard" if session.get("user_id") else "/login")
 
@@ -203,7 +213,7 @@ def challenge(challenge_id):
 def submit(challenge_id):
     conn=db(); c=conn.execute("SELECT * FROM challenges WHERE id=?",(challenge_id,)).fetchone()
     if not c: abort(404)
-    team=conn.execute("SELECT t.* FROM teams t JOIN members m ON m.team_id=t.id WHERE m.user_id=? LIMIT 1",(session["user_id"],)).fetchone()
+    team=conn.execute("SELECT t.* FROM teams t JOIN members m ON m.team_id=t.id WHERE m.user_id=? ORDER BY m.rowid LIMIT 1",(session["user_id"],)).fetchone()
     if not team: flash("Join a team first."); return redirect(f"/challenge/{challenge_id}")
     flag=request.form.get("flag","").strip()
     correct=check_password_hash(c["flag_hash"],flag)
@@ -239,8 +249,14 @@ def join_team():
     team_id=request.form.get("team_id",type=int); code=request.form.get("invite_code","")
     t=db().execute("SELECT * FROM teams WHERE id=?",(team_id,)).fetchone()
     if not t or t["invite_code"]!=code: flash("Invalid invite."); return redirect("/dashboard")
-    db().execute("INSERT OR IGNORE INTO members(team_id,user_id) VALUES(?,?)",(team_id,session["user_id"]))
-    db().commit(); return redirect(f"/team/{team_id}")
+    if db().execute("SELECT 1 FROM members WHERE user_id=?",(session["user_id"],)).fetchone():
+        flash("You already belong to a team."); return redirect("/dashboard")
+    try:
+        db().execute("INSERT INTO members(team_id,user_id) VALUES(?,?)",(team_id,session["user_id"]))
+        db().commit()
+    except sqlite3.IntegrityError:
+        flash("You already belong to a team."); return redirect("/dashboard")
+    return redirect(f"/team/{team_id}")
 
 @app.route("/profile",methods=["GET","POST"])
 @login_required
