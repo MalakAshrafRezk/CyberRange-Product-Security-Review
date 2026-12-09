@@ -1,0 +1,12 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.3, pytest-8.3.4, pluggy-1.7.0 -- C:\Users\malak\CyberRange-Product-Security-Review\venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\malak\CyberRange-Product-Security-Review
+configfile: pytest.ini
+collecting ... collected 3 items
+
+tests/test_F17_teams.py::test_F17_cannot_join_second_team PASSED         [ 33%]
+tests/test_F17_teams.py::test_F17_db_enforces_single_team PASSED         [ 66%]
+tests/test_F17_teams.py::test_F17_new_user_can_join_one_team PASSED      [100%]
+
+============================== 3 passed in 4.32s ==============================
