@@ -1,0 +1,11 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.3, pytest-8.3.4, pluggy-1.7.0 -- C:\Users\malak\CyberRange-Product-Security-Review\venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\malak\CyberRange-Product-Security-Review
+collecting ... collected 3 items
+
+tests/test_F11_xss.py::test_F11_challenge_description_escaped PASSED     [ 33%]
+tests/test_F11_xss.py::test_F11_announcement_escaped PASSED              [ 66%]
+tests/test_F11_xss.py::test_F11_search_reflection_escaped PASSED         [100%]
+
+============================== 3 passed in 4.95s ==============================
