@@ -1,0 +1,44 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.3, pytest-8.3.4, pluggy-1.7.0 -- C:\Users\malak\CyberRange-Product-Security-Review\venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\malak\CyberRange-Product-Security-Review
+configfile: pytest.ini
+collecting ... collected 3 items
+
+tests/test_F17_teams.py::test_F17_cannot_join_second_team FAILED         [ 33%]
+tests/test_F17_teams.py::test_F17_db_enforces_single_team FAILED         [ 66%]
+tests/test_F17_teams.py::test_F17_new_user_can_join_one_team PASSED      [100%]
+
+================================== FAILURES ===================================
+______________________ test_F17_cannot_join_second_team _______________________
+
+env = None
+
+    def test_F17_cannot_join_second_team(env):
+        maya().post("/team/join", data={"team_id": 2, "invite_code": "PACKET-2026"})
+>       assert teams_of(2) == [1]
+E       assert [1, 2] == [1]
+E         
+E         Left contains one more item: 2
+E         
+E         Full diff:
+E           [
+E               1,
+E         +     2,
+E           ]
+
+tests\test_F17_teams.py:26: AssertionError
+______________________ test_F17_db_enforces_single_team _______________________
+
+env = None
+
+    def test_F17_db_enforces_single_team(env):
+        con = sqlite3.connect(app.config["DATABASE"])
+>       with pytest.raises(sqlite3.IntegrityError):
+E       Failed: DID NOT RAISE <class 'sqlite3.IntegrityError'>
+
+tests\test_F17_teams.py:30: Failed
+=========================== short test summary info ===========================
+FAILED tests/test_F17_teams.py::test_F17_cannot_join_second_team - assert [1,...
+FAILED tests/test_F17_teams.py::test_F17_db_enforces_single_team - Failed: DI...
+========================= 2 failed, 1 passed in 4.97s =========================

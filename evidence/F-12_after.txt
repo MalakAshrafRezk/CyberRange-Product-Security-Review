@@ -1,0 +1,13 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.3, pytest-8.3.4, pluggy-1.7.0 -- C:\Users\malak\CyberRange-Product-Security-Review\venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\malak\CyberRange-Product-Security-Review
+configfile: pytest.ini
+collecting ... collected 4 items
+
+tests/test_F12_upload.py::test_F12_upload_traversal_filename_contained PASSED [ 25%]
+tests/test_F12_upload.py::test_F12_dangerous_extension_rejected PASSED   [ 50%]
+tests/test_F12_upload.py::test_F12_download_traversal_blocked PASSED     [ 75%]
+tests/test_F12_upload.py::test_F12_legit_upload_and_download_work PASSED [100%]
+
+============================== 4 passed in 6.74s ==============================

@@ -1,0 +1,52 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.3, pytest-8.3.4, pluggy-1.7.0 -- C:\Users\malak\CyberRange-Product-Security-Review\venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\malak\CyberRange-Product-Security-Review
+configfile: pytest.ini
+collecting ... collected 4 items
+
+tests/test_F12_upload.py::test_F12_upload_traversal_filename_contained FAILED [ 25%]
+tests/test_F12_upload.py::test_F12_dangerous_extension_rejected FAILED   [ 50%]
+tests/test_F12_upload.py::test_F12_download_traversal_blocked FAILED     [ 75%]
+tests/test_F12_upload.py::test_F12_legit_upload_and_download_work PASSED [100%]
+
+================================== FAILURES ===================================
+________________ test_F12_upload_traversal_filename_contained _________________
+
+env = {'tmp': WindowsPath('C:/Users/malak/AppData/Local/Temp/pytest-of-malak/pytest-10/test_F12_upload_traversal_file0'), 'u...s': WindowsPath('C:/Users/malak/AppData/Local/Temp/pytest-of-malak/pytest-10/test_F12_upload_traversal_file0/uploads')}
+
+    def test_F12_upload_traversal_filename_contained(env):
+        new_challenge(admin(), "../evil.txt")
+>       assert not (env["tmp"] / "evil.txt").exists()
+E       AssertionError: assert not True
+E        +  where True = exists()
+E        +    where exists = (WindowsPath('C:/Users/malak/AppData/Local/Temp/pytest-of-malak/pytest-10/test_F12_upload_traversal_file0') / 'evil.txt').exists
+
+tests\test_F12_upload.py:28: AssertionError
+____________________ test_F12_dangerous_extension_rejected ____________________
+
+env = {'tmp': WindowsPath('C:/Users/malak/AppData/Local/Temp/pytest-of-malak/pytest-10/test_F12_dangerous_extension_r0'), 'u...s': WindowsPath('C:/Users/malak/AppData/Local/Temp/pytest-of-malak/pytest-10/test_F12_dangerous_extension_r0/uploads')}
+
+    def test_F12_dangerous_extension_rejected(env):
+        new_challenge(admin(), "shell.py")
+>       assert not any(p.suffix == ".py" for p in env["uploads"].iterdir())
+E       assert not True
+E        +  where True = any(<generator object test_F12_dangerous_extension_rejected.<locals>.<genexpr> at 0x00000220BA7E65A0>)
+
+tests\test_F12_upload.py:32: AssertionError
+_____________________ test_F12_download_traversal_blocked _____________________
+
+env = {'tmp': WindowsPath('C:/Users/malak/AppData/Local/Temp/pytest-of-malak/pytest-10/test_F12_download_traversal_bl0'), 'u...s': WindowsPath('C:/Users/malak/AppData/Local/Temp/pytest-of-malak/pytest-10/test_F12_download_traversal_bl0/uploads')}
+
+    def test_F12_download_traversal_blocked(env):
+        r = maya().get("/challenge-file/%2e%2e/secret.txt")
+>       assert b"TOP-SECRET" not in r.data
+E       AssertionError: assert b'TOP-SECRET' not in b'TOP-SECRET-OUTSIDE-UPLOADS'
+E        +  where b'TOP-SECRET-OUTSIDE-UPLOADS' = <WrapperTestResponse 26 bytes [200 OK]>.data
+
+tests\test_F12_upload.py:36: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_F12_upload.py::test_F12_upload_traversal_filename_contained
+FAILED tests/test_F12_upload.py::test_F12_dangerous_extension_rejected - asse...
+FAILED tests/test_F12_upload.py::test_F12_download_traversal_blocked - Assert...
+========================= 3 failed, 1 passed in 9.27s =========================
