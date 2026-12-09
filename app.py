@@ -213,7 +213,23 @@ def challenge(challenge_id):
 def submit(challenge_id):
     conn=db(); c=conn.execute("SELECT * FROM challenges WHERE id=?",(challenge_id,)).fetchone()
     if not c: abort(404)
-    team=conn.execute("SELECT t.* FROM teams t JOIN members m ON m.team_id=t.id WHERE m.user_id=? ORDER BY m.rowid LIMIT 1",(session["user_id"],)).fetchone()
+
+    comp = conn.execute(
+        "SELECT status FROM competitions WHERE id=?",
+        (c["competition_id"],)
+    ).fetchone()
+
+    if not comp or comp["status"] != "open":
+        flash("This competition is closed.")
+        return redirect(f"/challenge/{challenge_id}")
+
+    team = conn.execute(
+        "SELECT t.* FROM teams t "
+        "JOIN members m ON m.team_id=t.id "
+        "WHERE m.user_id=? ORDER BY m.rowid LIMIT 1",
+        (session["user_id"],)
+    ).fetchone()
+
     if not team: flash("Join a team first."); return redirect(f"/challenge/{challenge_id}")
     flag=request.form.get("flag","").strip()
     correct=check_password_hash(c["flag_hash"],flag)

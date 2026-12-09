@@ -1,0 +1,11 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.3, pytest-8.3.4, pluggy-1.7.0 -- C:\Users\malak\CyberRange-Product-Security-Review\venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\malak\CyberRange-Product-Security-Review
+configfile: pytest.ini
+collecting ... collected 2 items
+
+tests/test_f16_closed_competition.py::test_open_competition_accepts_flag PASSED [ 50%]
+tests/test_f16_closed_competition.py::test_closed_competition_rejects_flag PASSED [100%]
+
+============================== 2 passed in 2.77s ==============================
