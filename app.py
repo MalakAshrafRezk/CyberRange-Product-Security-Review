@@ -24,9 +24,14 @@ table{width:100%;border-collapse:collapse}td,th{padding:10px;border-bottom:1px s
 {{ body|safe }}
 </body></html>
 """
-
 def page(body, **kwargs):
-    return render_template_string(LAYOUT, body=render_template_string(body, **kwargs))
+    # Only render `body` as a template when it is a static template that receives
+    # its data through kwargs (Jinja autoescapes those values). A body built by
+    # string concatenation already contains user data and must NOT be rendered
+    # again, otherwise {{ ... }} typed by a user is executed (SSTI).
+    if kwargs:
+        body = render_template_string(body, **kwargs)
+    return render_template_string(LAYOUT, body=body)
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY, username TEXT UNIQUE, email TEXT UNIQUE,
