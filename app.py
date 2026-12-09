@@ -2,12 +2,17 @@ import os, sqlite3
 from functools import wraps
 from flask import Flask, g, request, session, redirect, url_for, flash, jsonify, abort, send_file, render_template_string, current_app
 from werkzeug.security import generate_password_hash, check_password_hash
+from werkzeug.utils import secure_filename
+from flask import send_from_directory
+import uuid
 
 app = Flask(__name__)
 app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "cyberrange-dev-secret-change-me")
 app.config["DATABASE"] = os.path.join(app.root_path, "instance", "cyberrange.sqlite")
 app.config["UPLOAD_FOLDER"] = os.path.join(app.root_path, "instance", "uploads")
 os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
+app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
+ALLOWED_UPLOAD_EXT = {"txt", "md", "pdf", "png", "jpg", "jpeg", "gif", "zip", "pcap", "pcapng", "csv", "json"}
 
 LAYOUT = """
 <!doctype html><html><head><title>CyberRange CTF</title>
@@ -247,9 +252,7 @@ def profile():
 @app.route("/challenge-file/<path:filename>")
 @login_required
 def challenge_file(filename):
-    path=os.path.join(app.config["UPLOAD_FOLDER"],filename)
-    if not os.path.exists(path): abort(404)
-    return send_file(path,as_attachment=True)
+    return send_from_directory(app.config["UPLOAD_FOLDER"],filename,as_attachment=True)
 
 @app.route("/search")
 @login_required
@@ -273,7 +276,11 @@ def new_challenge():
     if request.method=="POST":
         f=request.files.get("file"); filename=None
         if f and f.filename:
-            filename=f.filename
+            safe=secure_filename(f.filename)
+            ext=safe.rsplit(".",1)[-1].lower() if "." in safe else ""
+            if not safe or ext not in ALLOWED_UPLOAD_EXT:
+                flash("File type not allowed."); return redirect("/manage/new")
+            filename=uuid.uuid4().hex[:8]+"_"+safe
             f.save(os.path.join(app.config["UPLOAD_FOLDER"],filename))
         db().execute("""INSERT INTO challenges(competition_id,title,category,description,points,flag_hash,hint,file_name,is_published)
           VALUES(1,?,?,?,?,?,?,?,1)""",
