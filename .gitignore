@@ -8,3 +8,6 @@ __pycache__/
 instance/*.sqlite
 .env
 .env.*
+
+# Generated local security review output (CI uploads its own artifact)
+security_reports/local-*/

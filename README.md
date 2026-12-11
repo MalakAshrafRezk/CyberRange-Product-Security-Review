@@ -31,3 +31,34 @@ Review the routes, database schema, session behavior, templates, API responses, 
 ## Safety
 Use only localhost or an isolated teaching VM. Do not test against systems you do not own.
 Never commit real credentials, tokens, or personal data.
+
+---
+
+## Pull Request Security Review Agent
+
+An AI-assisted helper that reviews **only the lines changed in a PR**. It supports the human reviewer; it never edits, commits or merges code.
+
+### Setup
+```bash
+pip install -r requirements.txt -r security_agent/requirements.txt
+```
+
+### Run locally (inside a git checkout)
+```bash
+python -m security_agent.main --base origin/main --head HEAD --repo . --output-dir security_reports
+```
+Outputs `security_reports/security-review.md` and `security-review.json`.
+
+### Run tests
+```bash
+python -m pytest -q
+```
+
+### GitHub Actions and reviewer workflow
+`.github/workflows/security-review.yml` runs on every pull request: agent tests, then the review. The report appears in the run summary and is uploaded as the `cyberrange-security-review` artifact.
+
+Reviewers: start with *Actionable* / High findings, validate each one manually, and approve a false positive only with
+`python -m security_agent.main --approve-fp CR-XXXXXXXXXX --reviewer "Name" --reason "why"` (then commit the registry in a PR).
+
+### Limitations
+Heuristic triage only; Semgrep needs internet to download rules; pip-audit runs only when `requirements.txt` changes; non-Python files are listed as not scanned.

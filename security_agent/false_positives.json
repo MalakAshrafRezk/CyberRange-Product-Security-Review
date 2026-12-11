@@ -1,0 +1,12 @@
+[
+  {
+    "_comment": "Example schema only. Do not add a record until a human reviewer approves a specific finding.",
+    "approved": false,
+    "rule_id": "RULE-ID",
+    "file_path": "relative/path.py",
+    "evidence_fingerprint": "sha256-of-rule-and-exact-evidence",
+    "reviewer": "reviewer-handle",
+    "reason": "Documented, reproducible rationale",
+    "approved_at": "YYYY-MM-DD"
+  }
+]
