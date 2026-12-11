@@ -1,0 +1,55 @@
+name: CyberRange Security Review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  security-review:
+    # Fork PRs are supported with read-only permissions. Never use pull_request_target.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout PR merge commit and history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: Install project and agent dependencies
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+          pip install -r security_agent/requirements.txt
+
+      - name: Run agent unit tests
+        run: python -m pytest -q tests/test_security_agent.py tests/test_security_agent_analysis.py
+
+      - name: Run security review agent
+        env:
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          python -m security_agent.main \
+            --base "$PR_BASE_SHA" \
+            --head "$PR_HEAD_SHA" \
+            --repo . \
+            --output-dir security_reports
+
+      - name: Upload security review reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cyberrange-security-review
+          path: security_reports/
+          if-no-files-found: warn
+          retention-days: 30
