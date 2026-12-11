@@ -10,6 +10,4 @@ instance/*.sqlite
 .env.*
 
 # Generated local security review output (CI uploads its own artifact)
-security_reports/security-review.json
-security_reports/security-review.md
 security_reports/local-*/
