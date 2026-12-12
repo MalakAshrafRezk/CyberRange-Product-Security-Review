@@ -74,3 +74,42 @@ def test_windows_scanner_path_normalization(tmp_path):
 def test_source_evidence_reads_actual_line(tmp_path):
     (tmp_path / "probe.py").write_text("import subprocess\nsubprocess.run(cmd, shell=True)\n", encoding="utf-8")
     assert _source_line(tmp_path, "probe.py", 2) == "subprocess.run(cmd, shell=True)"
+
+def test_correlator_merges_debug_and_adjacent_sql_reports():
+    from security_agent.correlator import correlate_findings
+    from security_agent.models import Finding
+
+    def mk(rule, title, line, scanner):
+        return Finding(
+            finding_id="x",
+            title=title,
+            file_path="app.py",
+            line=line,
+            severity="medium",
+            confidence="high",
+            category="c",
+            scanners=[scanner],
+            rule_id=rule,
+            evidence="e",
+            explanation=title,
+        )
+
+    out = correlate_findings([
+        mk("B201", "Flask app run with debug=True", 320, "bandit"),
+        mk(
+            "python.flask.security.audit.debug-enabled",
+            "Detected Flask app with debug=True",
+            320,
+            "semgrep",
+        ),
+        mk("B608", "Possible SQL injection vector", 258, "bandit"),
+        mk(
+            "sql-injection-db-cursor-execute",
+            "User-controlled data passed to execute(): SQL injection",
+            257,
+            "semgrep",
+        ),
+    ])
+
+    assert len(out) == 2
+    assert all(len(f.scanners) == 2 for f in out)
